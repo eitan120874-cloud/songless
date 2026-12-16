@@ -110,13 +110,11 @@
     const seen = new Set(), out = [];
     const add = x => { const k = norm(x.n); if (!k || seen.has(k)) return; seen.add(k); out.push({ ...x, r: out.length }); };
     base.forEach(add);
-    const longName = a[1].trim().split(/\s+/).length >= 2;   // שם מלא: אפשר לקבל גם שירים עם שם באנגלית
     for (const [x, sure] of found) {
       if ((x.wrapperType || "track") !== "track" || !x.previewUrl || !x.trackName) continue;
-      if (!sure) {
-        if (!sameName(x.artistName, a)) continue;
-        if (!eng && !longName && !/[\u0590-\u05FF]/.test(x.trackName)) continue;
-      }
+      if (!sure && !sameName(x.artistName, a)) continue;
+      // רק שירים עם שם בעברית (לזמרים ישראליים). שירים שיש להם שם באנגלית בלבד בקטלוג של Apple לא נכללים.
+      if (!eng && !/[\u0590-\u05FF]/.test(x.trackName)) continue;
       if (BADE.test(x.trackName) || BADH.test(x.trackName)) continue;
       add({ id: x.trackId, n: clean(x.trackName), f: x.trackName, a: a[0], u: x.previewUrl });
     }
