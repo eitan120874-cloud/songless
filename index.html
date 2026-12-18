@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#2a6fdb">
+<meta name="theme-color" content="#7c3aed">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="נחש את השיר">
@@ -12,55 +12,75 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>נחש את השיר</title>
 <style>
-:root{--bg:#f6f4ef;--cd:#fff;--tx:#1d1b18;--mu:#7a746b;--ac:#2a6fdb;--ok:#2e9e5b;--bad:#d64545;--bd:#ddd7cc}
-@media (prefers-color-scheme:dark){:root{--bg:#17161a;--cd:#222126;--tx:#f1eee8;--mu:#9a948a;--ac:#5b9bff;--ok:#4cc27f;--bad:#f06a6a;--bd:#38363d;color-scheme:dark}}
+:root{--bg:#f4f1ff;--cd:#ffffff;--tx:#221c35;--mu:#6f6885;--ac:#7c3aed;--ac2:#ec4899;--ok:#16a34a;--bad:#e11d48;--bd:#e4def6;--grad:linear-gradient(135deg,#7c3aed,#ec4899);--shadow:0 10px 30px rgba(90,50,180,.12)}
+@media (prefers-color-scheme:dark){:root{--bg:#120e1f;--cd:#1f1936;--tx:#f4f1ff;--mu:#a79fc0;--ac:#a78bfa;--ac2:#f472b6;--ok:#4ade80;--bad:#fb7185;--bd:#342b57;--shadow:0 10px 30px rgba(0,0,0,.45);color-scheme:dark}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,"Segoe UI",Arial,sans-serif;display:flex;justify-content:center}
-main{width:100%;max-width:540px;padding:18px 14px 40px}
-h1{font-size:26px;margin:0 0 12px;text-align:center}
-.card{background:var(--cd);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px}
+body{margin:0;min-height:100vh;color:var(--tx);font-family:system-ui,"Segoe UI",Arial,sans-serif;display:flex;justify-content:center;background:radial-gradient(600px 400px at 85% -5%,rgba(236,72,153,.28),transparent 60%),radial-gradient(700px 500px at 10% 0%,rgba(124,58,237,.30),transparent 60%),var(--bg);background-attachment:fixed}
+main{width:100%;max-width:540px;padding:22px 14px 44px}
+h1{font-size:34px;font-weight:800;letter-spacing:-.5px;margin:6px 0 2px;text-align:center}
+h1 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{text-align:center;color:var(--mu);font-size:14px;margin:0 0 16px}
+section{animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--cd);border:1px solid var(--bd);border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+.hero{background:var(--grad);color:#fff;border:0}
+.hero .sm{color:rgba(255,255,255,.85)}
 .nav{display:flex;gap:6px;margin-bottom:12px}
-.nav button{flex:1;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--cd);color:var(--tx);font-size:15px;cursor:pointer}
-.nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.nav button{flex:1;padding:10px;border:1px solid var(--bd);border-radius:12px;background:var(--cd);color:var(--tx);font-size:15px;cursor:pointer}
+.nav button.on{background:var(--grad);color:#fff;border-color:transparent}
 .me{display:flex;justify-content:space-between;font-size:14px;color:var(--mu);margin-bottom:10px}
 .me b{color:var(--tx)}
 .bars{display:flex;gap:6px;margin-bottom:6px}
-.bars div{flex:1;height:10px;border-radius:5px;background:var(--bd)}
-.bars .used{background:var(--bad)}.bars .cur{background:var(--ac)}.bars .win{background:var(--ok)}
-.lbl{display:flex;gap:6px;margin-bottom:12px;font-size:11px;color:var(--mu);text-align:center}
+.bars div{flex:1;height:12px;border-radius:99px;background:var(--bd);transition:background .3s}
+.bars .used{background:var(--bad)}.bars .cur{background:var(--grad)}.bars .win{background:var(--ok)}
+.lbl{display:flex;gap:6px;margin-bottom:14px;font-size:11px;color:var(--mu);text-align:center}
 .lbl span{flex:1}
-.play{display:block;margin:6px auto 4px;width:84px;height:84px;border-radius:50%;border:0;background:var(--ac);color:#fff;font-size:34px;cursor:pointer}
-.play:disabled{opacity:.4}
-.len{text-align:center;color:var(--mu);font-size:14px;margin-bottom:8px;min-height:20px}
+.play{display:block;margin:8px auto 6px;width:92px;height:92px;border-radius:50%;border:0;background:var(--grad);color:#fff;font-size:36px;cursor:pointer;box-shadow:0 12px 28px rgba(190,60,180,.45);transition:transform .15s;animation:pulse 2s infinite}
+.play:hover{transform:scale(1.05)}
+.play:active{transform:scale(.97)}
+.play:disabled{opacity:.35;animation:none;box-shadow:none}
+@keyframes pulse{0%{box-shadow:0 12px 28px rgba(190,60,180,.45),0 0 0 0 rgba(236,72,153,.45)}70%{box-shadow:0 12px 28px rgba(190,60,180,.45),0 0 0 18px rgba(236,72,153,0)}100%{box-shadow:0 12px 28px rgba(190,60,180,.45),0 0 0 0 rgba(236,72,153,0)}}
+.len{text-align:center;color:var(--mu);font-size:14px;margin-bottom:10px;min-height:20px;font-weight:600}
 ul{list-style:none;padding:0;margin:0 0 12px}
-.g li{padding:9px 12px;border:1px solid var(--bd);border-radius:10px;margin-bottom:6px;font-size:15px}
-.g .skip{color:var(--mu)}.g .wrong{color:var(--bad)}
+.g li{padding:10px 14px;border:1px solid var(--bd);border-radius:12px;margin-bottom:6px;font-size:15px;background:var(--bg)}
+.g .skip{color:var(--mu)}
+.g .wrong{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 35%,transparent);background:color-mix(in srgb,var(--bad) 8%,transparent)}
 .iw{position:relative}
-input{width:100%;padding:12px;font-size:16px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);margin-bottom:8px}
-.sug{position:absolute;inset-inline:0;top:100%;margin-top:-8px;background:var(--cd);border:1px solid var(--bd);border-radius:10px;max-height:220px;overflow:auto;z-index:5;display:none}
-.sug div{padding:10px 12px;cursor:pointer;font-size:15px}.sug div:hover{background:var(--bg)}
+input,select{width:100%;padding:14px;font-size:16px;border-radius:14px;border:1.5px solid var(--bd);background:var(--bg);color:var(--tx);margin-bottom:8px;outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 25%,transparent)}
+.sug{position:absolute;inset-inline:0;top:100%;margin-top:-4px;background:var(--cd);border:1px solid var(--bd);border-radius:14px;max-height:220px;overflow:auto;z-index:5;display:none;box-shadow:var(--shadow)}
+.sug div{padding:11px 14px;cursor:pointer;font-size:15px}
+.sug div:hover{background:color-mix(in srgb,var(--ac) 10%,transparent)}
 .row{display:flex;gap:8px}
-.b{flex:1;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--cd);color:var(--tx);font-size:15px;cursor:pointer}
-.p{background:var(--ac);border-color:var(--ac);color:#fff}
-.res{text-align:center;font-size:18px;margin:6px 0 10px;font-weight:600}
+.b{flex:1;padding:13px;border-radius:14px;border:1px solid var(--bd);background:var(--cd);color:var(--tx);font-size:15px;cursor:pointer;transition:transform .12s,box-shadow .12s}
+.b:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.b:active{transform:scale(.98)}
+.p{background:var(--grad);border:0;color:#fff;font-weight:700;box-shadow:0 8px 20px rgba(190,60,180,.35)}
+.res{text-align:center;font-size:19px;margin:8px 0 12px;font-weight:700;line-height:1.5}
 .sm{font-size:12px;color:var(--mu);text-align:center;line-height:1.6}
 .err{color:var(--bad);font-size:14px;text-align:center;min-height:20px}
 table{width:100%;border-collapse:collapse;font-size:15px}
-td,th{padding:8px 6px;text-align:start;border-bottom:1px solid var(--bd)}
-th{color:var(--mu);font-weight:500;font-size:13px}
-tr.me2{background:color-mix(in srgb,var(--ac) 18%,transparent);font-weight:600}
+td,th{padding:9px 6px;text-align:start;border-bottom:1px solid var(--bd)}
+th{color:var(--mu);font-weight:600;font-size:13px}
+tr.me2{background:color-mix(in srgb,var(--ac) 16%,transparent);font-weight:700}
 .gen{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
-.gen button{padding:8px 12px;border:1px solid var(--bd);border-radius:20px;background:var(--cd);color:var(--tx);font-size:14px;cursor:pointer}
-.gen button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
-.big{display:block;width:100%;padding:16px;font-size:18px;margin-bottom:10px}
-.lv{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px;border:1px solid var(--bd);border-radius:12px;margin-bottom:8px;background:var(--cd);cursor:pointer}
-.lv.lock{opacity:.5;cursor:default}
+.gen button{padding:8px 14px;border:1px solid var(--bd);border-radius:99px;background:var(--cd);color:var(--tx);font-size:14px;cursor:pointer;transition:transform .12s}
+.gen button:active{transform:scale(.96)}
+.gen button.on{background:var(--grad);color:#fff;border-color:transparent;font-weight:700}
+.big{display:block;width:100%;padding:16px 18px;font-size:17px;margin-bottom:10px;text-align:start;border-radius:16px}
+.lv{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:15px 16px;border:1px solid var(--bd);border-radius:16px;margin-bottom:8px;background:var(--cd);cursor:pointer;box-shadow:var(--shadow);transition:transform .12s}
+.lv:hover{transform:translateY(-1px)}
+.lv.lock{opacity:.5;cursor:default;box-shadow:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+@media (max-width:380px){h1{font-size:28px}.play{width:82px;height:82px}}
 [hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <main>
-<h1>🎵 נחש את השיר</h1>
+<h1>🎵 <span class="grad">נחש את השיר</span></h1>
+<p class="tag">כמה שניות אתה צריך כדי לזהות את השיר?</p>
 <div class="sm" id="warn"></div>
 
 <section class="card" id="vLogin" hidden>
@@ -75,7 +95,7 @@ tr.me2{background:color-mix(in srgb,var(--ac) 18%,transparent);font-weight:600}
 <div id="vApp" hidden>
 
   <section id="sHome" hidden>
-    <div class="card" style="text-align:center">
+    <div class="card hero" style="text-align:center">
       <div style="font-size:54px">🎧</div>
       <div style="font-size:20px;font-weight:600" id="hi"></div>
       <div class="sm" id="hs" style="font-size:14px"></div>
