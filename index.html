@@ -7,6 +7,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="נחש את השיר">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -75,9 +78,45 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 @media (max-width:380px){h1{font-size:28px}.play{width:82px;height:82px}}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* --- v2: modern, inviting --- */
+body{font-family:"Heebo",system-ui,"Segoe UI",Arial,sans-serif;background:radial-gradient(700px 450px at 90% -5%,rgba(236,72,153,.35),transparent 60%),radial-gradient(800px 550px at 5% 0%,rgba(124,58,237,.38),transparent 60%),radial-gradient(600px 500px at 50% 110%,rgba(56,189,248,.25),transparent 60%),var(--bg);background-attachment:fixed}
+main{position:relative;z-index:1;padding-top:28px}
+.notes{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.notes span{position:absolute;font-size:28px;opacity:.16;animation:float 9s ease-in-out infinite}
+.notes span:nth-child(1){top:8%;inset-inline-start:6%}
+.notes span:nth-child(2){top:16%;inset-inline-end:8%;animation-delay:-2s;font-size:36px}
+.notes span:nth-child(3){top:55%;inset-inline-start:3%;animation-delay:-4s}
+.notes span:nth-child(4){top:70%;inset-inline-end:5%;animation-delay:-6s;font-size:34px}
+.notes span:nth-child(5){top:38%;inset-inline-end:2%;animation-delay:-3s;font-size:22px}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-18px) rotate(8deg)}}
+h1{font-size:40px}
+.tag{font-size:15px;margin-bottom:20px}
+.card{border-radius:24px;padding:20px;background:color-mix(in srgb,var(--cd) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.hero{padding:26px 20px;background:linear-gradient(135deg,#7c3aed,#db2777 60%,#f97316)}
+.eq{display:flex;gap:5px;justify-content:center;align-items:flex-end;height:34px;margin:10px 0 4px}
+.eq span{width:7px;border-radius:99px;background:rgba(255,255,255,.9);animation:eq 1s ease-in-out infinite}
+.eq span:nth-child(1){height:40%}
+.eq span:nth-child(2){height:85%;animation-delay:-.2s}
+.eq span:nth-child(3){height:60%;animation-delay:-.4s}
+.eq span:nth-child(4){height:100%;animation-delay:-.6s}
+.eq span:nth-child(5){height:50%;animation-delay:-.8s}
+@keyframes eq{0%,100%{transform:scaleY(.55)}50%{transform:scaleY(1)}}
+.big{padding:18px 20px;font-size:18px;font-weight:600;border-radius:18px;background:color-mix(in srgb,var(--cd) 90%,transparent);backdrop-filter:blur(8px);box-shadow:var(--shadow)}
+.big:hover{transform:translateY(-2px)}
+.big.p{color:#fff}
+.b{border-radius:16px}
+.play{width:104px;height:104px;font-size:40px}
+input,select{border-radius:16px;padding:15px}
+.gen button{padding:9px 16px;font-weight:600}
+.lv{border-radius:18px;padding:17px 18px}
+.res{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:scale(1);opacity:1}}
+@media (max-width:380px){h1{font-size:32px}.play{width:92px;height:92px}}
 </style>
 </head>
 <body>
+<div class="notes" aria-hidden="true"><span>🎵</span><span>🎶</span><span>⭐</span><span>🎧</span><span>🎤</span></div>
 <main>
 <h1>🎵 <span class="grad">נחש את השיר</span></h1>
 <p class="tag">כמה שניות אתה צריך כדי לזהות את השיר?</p>
@@ -97,6 +136,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   <section id="sHome" hidden>
     <div class="card hero" style="text-align:center">
       <div style="font-size:54px">🎧</div>
+      <div class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
       <div style="font-size:20px;font-weight:600" id="hi"></div>
       <div class="sm" id="hs" style="font-size:14px"></div>
     </div>
