@@ -122,6 +122,15 @@ input,select{border-radius:16px;padding:15px}
 <p class="tag">כמה שניות אתה צריך כדי לזהות את השיר?</p>
 <div class="sm" id="warn"></div>
 
+<section class="card" id="vGate" hidden style="text-align:center">
+  <div style="font-size:44px">🔐</div>
+  <p style="margin:6px 0 4px;font-size:20px;font-weight:700">אתר פרטי לחברים</p>
+  <p class="sm" style="font-size:14px;margin:0 0 12px">הכנס את קוד הכניסה שקיבלת כדי להמשיך</p>
+  <input id="gateCode" placeholder="קוד כניסה" inputmode="numeric" autocomplete="off" style="text-align:center;letter-spacing:3px">
+  <div class="err" id="gateErr"></div>
+  <button class="b p" id="gateGo" style="width:100%">כניסה</button>
+</section>
+
 <section class="card" id="vLogin" hidden>
   <p style="margin:0 0 10px;text-align:center">התחבר עם שם משתמש כדי להופיע בטבלה</p>
   <input id="un" placeholder="שם משתמש (2-16 תווים)" maxlength="16" autocomplete="off">
@@ -274,7 +283,7 @@ const mkKey=n=>norm(n).replace(/[.$#\[\]\/\s]/g,"_");
 // ===== משתמש =====
 let U=null;
 function fixU(r){if(r.unlocked===undefined){r.points=0;r.unlocked=1;r.lv={}}r.lv=r.lv||{};return r}
-function showApp(){$("vLogin").hidden=true;$("vApp").hidden=false;renderHome();show("sHome");prefetch()}
+function showApp(){$("vGate").hidden=true;$("vLogin").hidden=true;$("vApp").hidden=false;renderHome();show("sHome");prefetch()}
 async function login(){
   const name=$("un").value.trim(),pin=$("pin").value.trim();
   $("lerr").textContent="";
@@ -288,7 +297,22 @@ async function login(){
     U=rec;jset("sl_user",{k,ph});showApp();
   }catch(e){$("lerr").textContent="בעיית חיבור לשרת. נסה שוב."}
 }
-async function restore(){
+// ===== קוד כניסה לאתר (רק למי שקיבל את הקוד) =====
+const GATE_HASH="f4998cdad5fb170f";
+function gateHash(str){let h1=0xdeadbeef^7,h2=0x41c6ce57^7;for(let i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(h2>>>0).toString(16).padStart(8,"0")+(h1>>>0).toString(16).padStart(8,"0")}
+function gateTry(){
+  const v=$("gateCode").value.trim();
+  if(gateHash(v+":sl-gate")===GATE_HASH){
+    try{localStorage.setItem("sl_gate",GATE_HASH)}catch(e){}
+    $("vGate").hidden=true;restoreUser();
+  }else $("gateErr").textContent="קוד שגוי. נסה שוב.";
+}
+function restore(){
+  let ok=false;try{ok=localStorage.getItem("sl_gate")===GATE_HASH}catch(e){}
+  if(ok){restoreUser();return}
+  $("vGate").hidden=false;$("gateCode").focus();
+}
+async function restoreUser(){
   const s=jget("sl_user",null);
   if(s){try{const rec=await DB.get(s.k);if(rec&&rec.ph===s.ph){U=fixU(rec);showApp();return}}catch(e){}}
   $("vLogin").hidden=false;
@@ -624,6 +648,7 @@ $("rf").onclick=board;
 $("sNext").onclick=()=>startLevel(lvl+1);
 $("sRetry").onclick=()=>startLevel(lvl);
 $("sMenu").onclick=()=>{renderLevels();show("sLevels")};
+$("gateGo").onclick=gateTry;$("gateCode").addEventListener("keydown",e=>{if(e.key==="Enter")gateTry()});
 $("go").onclick=login;$("pin").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
 
 if(!FB)$("warn").textContent="מצב מקומי: הטבלה לא משותפת בין משתמשים עד שמחברים Firebase.";
