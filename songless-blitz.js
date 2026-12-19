@@ -18,8 +18,10 @@
   const ex = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const user = () => (typeof U !== "undefined" && U) || null;
   const catName = c => (CATS.find(x => x[0] === c) || CATS[0])[1].replace(/^\S+\s/, "");
+  const raceKey = (c, sg, s) => (sg ? "singer_" + sg[1].replace(/[.$#\[\]\/\s]/g, "_") : c) + "_" + s;
+  const raceLabel = (c, sg) => sg ? "🎤 " + sg[0] : catName(c);
 
-  let cat = "all", secs = 60;
+  let cat = "all", secs = 60, singer = null;   // singer = זמר נבחר (איבר מ-AR) או null למרוץ לפי ז'אנר
   let B = null;            // מצב המרוץ הפעיל
   let tick = 0, autoT = 0;
 
@@ -58,6 +60,8 @@
 </div>
 <p class="sm" style="margin:0 0 6px;text-align:start;font-weight:700;color:var(--tx)">1. בחר ז'אנר</p>
 <div class="bz-grid" id="bzCats"></div>
+<p class="sm" style="margin:0 0 6px;text-align:start;font-weight:700;color:var(--tx)">או מרוץ על זמר מסוים 🎤</p>
+<select id="bzSinger"></select>
 <p class="sm" style="margin:0 0 6px;text-align:start;font-weight:700;color:var(--tx)">2. בחר זמן</p>
 <div class="bz-times" id="bzTimes"></div>
 <button class="b p big" id="bzGo" style="text-align:center">⚡ התחל מרוץ</button>
@@ -82,24 +86,30 @@
 
   $("bzBack").onclick = () => { renderHome(); show("sHome"); };
   $("bzGo").onclick = start;
+  $("bzSinger").innerHTML = '<option value="">🎲 לפי הז\'אנר שלמעלה</option>' +
+    [...AR].sort((x, y) => x[0].localeCompare(y[0], "he"))
+      .map(a => `<option value="${AR.indexOf(a)}">🎤 ${ex(a[0])}</option>`).join("");
+  $("bzSinger").onchange = e => { singer = e.target.value === "" ? null : AR[+e.target.value]; renderMenu(); };
 
-  const bestOf = (c, s) => { const u = user(); return (u && u.blitz && u.blitz[c + "_" + s]) || null; };
+  const bestOf = (c, sg, s) => { const u = user(); return (u && u.blitz && u.blitz[raceKey(c, sg, s)]) || null; };
 
   function renderMenu() {
     $("bzCats").innerHTML = CATS.map(c =>
       `<button class="bz-it ${cat === c[0] ? "on" : ""}" data-c="${c[0]}">${c[1]}${c[2] ? `<small>${c[2]}</small>` : ""}</button>`).join("");
-    [...$("bzCats").children].forEach(b => b.onclick = () => { cat = b.dataset.c; renderMenu(); });
+    [...$("bzCats").children].forEach(b => b.onclick = () => { cat = b.dataset.c; singer = null; renderMenu(); });
+    $("bzCats").style.opacity = singer ? ".45" : "1";
+    $("bzSinger").value = singer ? String(AR.indexOf(singer)) : "";
     $("bzTimes").innerHTML = TIMES.map(s =>
       `<button class="bz-t ${secs === s ? "on" : ""}" data-s="${s}">${s}<small>שניות</small></button>`).join("");
     [...$("bzTimes").children].forEach(b => b.onclick = () => { secs = +b.dataset.s; renderMenu(); });
-    const best = bestOf(cat, secs);
+    const best = bestOf(cat, singer, secs), lbl = raceLabel(cat, singer);
     $("bzBest").textContent = best
-      ? `🏆 השיא שלך ב${catName(cat)} · ${secs} שניות: ${best.c} שירים · ${best.pts} נקודות`
-      : `עוד אין שיא ב${catName(cat)} · ${secs} שניות. קדימה, תקבע אחד!`;
+      ? `🏆 השיא שלך ב${lbl} · ${secs} שניות: ${best.c} שירים · ${best.pts} נקודות`
+      : `עוד אין שיא ב${lbl} · ${secs} שניות. קדימה, תקבע אחד!`;
   }
 
   // ===== מנוע המרוץ =====
-  const artists = () => cat === "all" ? AR : AR.filter(a => a[3].includes(cat));
+  const artists = () => B && B.singer ? [B.singer] : cat === "all" ? AR : AR.filter(a => a[3].includes(cat));
 
   function buildPool() {
     pool = [];
@@ -111,7 +121,7 @@
   }
 
   function start() {
-    B = { cat, secs, left: secs * 1000, last: 0, playing: false, done: 0, ok: 0, pts: 0, streak: 0, bestStreak: 0, seen: new Set(), ended: false };
+    B = { cat, singer, secs, left: secs * 1000, last: 0, playing: false, done: 0, ok: 0, pts: 0, streak: 0, bestStreak: 0, seen: new Set(), ended: false };
     mode = "blitz"; inLevel = false;
     $("genFW").hidden = true;
     clock.hidden = false;
@@ -149,7 +159,7 @@
     $("len").textContent = "טוען שיר..."; setGH(); bars(); render();
     for (let t = 0; t < 14; t++) {
       try {
-        const l = (await songsOf(wp(artists()))).filter(x => !B.seen.has(x.id) && x.r < 15);
+        const l = (await songsOf(wp(artists()))).filter(x => !B.seen.has(x.id) && x.r < (B.singer ? 40 : 15));
         if (id !== lid || !B || B.ended) return;
         if (!l.length) continue;
         const x = l[Math.floor(Math.random() * l.length)];
@@ -184,7 +194,7 @@
     clearInterval(tick); clearTimeout(autoT);
     stop();
     let record = false;
-    const u = user(), k = b.cat + "_" + b.secs;
+    const u = user(), k = raceKey(b.cat, b.singer, b.secs);
     if (u && b.done) {
       u.blitz = u.blitz || {};
       const p = u.blitz[k];
@@ -199,13 +209,13 @@
 <div style="font-size:44px">⚡</div>
 <div class="res">${title}</div>
 <div style="font-size:40px;font-weight:800">${b.ok} <span style="font-size:18px;color:var(--mu)">שירים</span></div>
-<p class="sm" style="font-size:15px">${catName(b.cat)} · ${b.secs} שניות · ${b.pts} נקודות<br>
+<p class="sm" style="font-size:15px">${raceLabel(b.cat, b.singer)} · ${b.secs} שניות · ${b.pts} נקודות<br>
 ניסית ${b.done} שירים · דיוק ${acc}% · רצף הכי טוב: ${b.bestStreak} 🔥${record && b.done ? "<br>🏅 שיא חדש!" : ""}</p>
 ${lastSong ? `<p class="sm" style="font-size:14px">השיר האחרון היה: <b style="color:var(--tx)">${ex(lastSong.n)}</b> · ${ex(lastSong.a)}</p>` : ""}
 </div>
 <div class="row"><button class="b p" id="bzAgain">⚡ מרוץ נוסף</button></div>
 <div class="row" style="margin-top:8px"><button class="b" id="bzChange">שנה ז'אנר / זמן</button><button class="b" id="bzMenu">לתפריט</button></div>`;
-    $("bzAgain").onclick = () => { cat = b.cat; secs = b.secs; start(); };
+    $("bzAgain").onclick = () => { cat = b.cat; singer = b.singer; secs = b.secs; start(); };
     $("bzChange").onclick = () => { renderMenu(); show("sBlitz"); };
     $("bzMenu").onclick = () => { renderHome(); show("sHome"); };
     show("sBlitzSum");
@@ -230,7 +240,7 @@ ${lastSong ? `<p class="sm" style="font-size:14px">השיר האחרון היה:
 
   const oSet = window.setGH;
   window.setGH = function () {
-    if (B) { $("gh").textContent = `⚡ ${catName(B.cat)} · ${B.ok}/${B.done} שירים · ${B.pts} נק׳${B.streak >= 2 ? " · 🔥" + B.streak : ""}`; return; }
+    if (B) { $("gh").textContent = `⚡ ${raceLabel(B.cat, B.singer)} · ${B.ok}/${B.done} שירים · ${B.pts} נק׳${B.streak >= 2 ? " · 🔥" + B.streak : ""}`; return; }
     return oSet.apply(this, arguments);
   };
 
